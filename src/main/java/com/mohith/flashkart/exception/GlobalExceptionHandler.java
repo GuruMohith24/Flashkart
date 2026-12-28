@@ -30,8 +30,15 @@ public class GlobalExceptionHandler {
             errors.put(fieldName, errorMessage);
         });
 
-        ValidationErrorResponse body =new ValidationErrorResponse(HttpStatus.BAD_REQUEST.value(), errors, Instant.now());
+        ValidationErrorResponse body = new ValidationErrorResponse(HttpStatus.BAD_REQUEST.value(), errors,
+                Instant.now());
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(body);
 
+    }
+
+    @ExceptionHandler(InsufficientStockException.class)
+    public ResponseEntity<ErrorResponse> handleInsufficientStock(InsufficientStockException ex) {
+        ErrorResponse body = new ErrorResponse(HttpStatus.CONFLICT.value(), ex.getMessage(), Instant.now());
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(body);
     }
 }
