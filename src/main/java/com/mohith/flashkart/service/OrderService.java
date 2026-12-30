@@ -25,7 +25,7 @@ public class OrderService {
 
     @Transactional
     public OrderResponse placeOrder(OrderRequest request){
-        Product product = productRepository.findById(request.productId())
+        Product product = productRepository.findByIdForUpdate(request.productId())
         .orElseThrow(() -> new ResourceNotFoundException("Product not found: " + request.productId()));
         if(product.getStockQuantity() < request.quantity()){
             throw new InsufficientStockException("There is no sufficient stock");
