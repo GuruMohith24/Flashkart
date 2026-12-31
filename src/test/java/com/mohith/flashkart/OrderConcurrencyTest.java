@@ -26,6 +26,40 @@ public class OrderConcurrencyTest {
     OrderRepository orderRepository;
 
     @Test
+    void concurrentOrdersShouldNotOversellOptimistic() throws InterruptedException {
+        Product product = new Product();
+        product.setName("Concurrency Drop");
+        product.setPrice(new BigDecimal("1000.00"));
+        product.setStockQuantity(10);
+        Product savedProduct = productRepository.save(product);
+        int totalThreads = 50;
+        ExecutorService executor = Executors.newFixedThreadPool(totalThreads);
+        CountDownLatch startLatch = new CountDownLatch(1);
+        CountDownLatch doneLatch = new CountDownLatch(totalThreads);
+        AtomicInteger successCount = new AtomicInteger(0);
+        AtomicInteger failureCount = new AtomicInteger(0);
+        for (int i = 0; i < totalThreads; i++) {
+            final int userIndex = i;
+            executor.submit(()->{
+                try {
+                    startLatch.await();
+                    orderService.placeOrderOptimistic(new OrderRequest(product.getId(), "user-" + userIndex, 1));
+                    successCount.incrementAndGet();
+                } catch (Exception e) {
+                    failureCount.incrementAndGet();
+                } finally {
+                    doneLatch.countDown();
+                }
+            });
+                
+        }
+        startLatch.countDown();
+        doneLatch.await();
+        executor.shutdown();
+        Product savedId = productRepository.findById(product.getId()).orElseThrow();
+        System.out.println("OPTIMISTIC -> "+"Success:" + successCount.get() + " | Failed: " + failureCount.get() + " | Remaining stock: " + savedId.getStockQuantity());
+    }
+    @Test
     void concurrentOrdersShouldNotOversell() throws InterruptedException {
         Product product = new Product();
         product.setName("Concurrency Drop");

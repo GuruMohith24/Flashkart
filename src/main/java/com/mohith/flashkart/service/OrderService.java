@@ -37,4 +37,19 @@ public class OrderService {
         Order savedOrder = orderRepository.save(order);
         return new OrderResponse(savedOrder.getId(),savedOrder.getProductId(),savedOrder.getUserId(),savedOrder.getQuantity(),savedOrder.getTotalAmount(),savedOrder.getStatus(),savedOrder.getCreatedAt());
     }
+
+    @Transactional
+    public OrderResponse placeOrderOptimistic(OrderRequest request){
+        Product product = productRepository.findById(request.productId())
+        .orElseThrow(() -> new ResourceNotFoundException("Product not found: " + request.productId()));
+        if(product.getStockQuantity() < request.quantity()){
+            throw new InsufficientStockException("There is no sufficient stock");
+        }
+        product.setStockQuantity(product.getStockQuantity() - request.quantity());
+        productRepository.save(product);
+        BigDecimal totalAmount = product.getPrice().multiply(BigDecimal.valueOf(request.quantity()));
+        Order order = new Order(product.getId(),request.userId(),request.quantity(),totalAmount,OrderStatus.CONFIRMED);
+        Order savedOrder = orderRepository.save(order);
+        return new OrderResponse(savedOrder.getId(),savedOrder.getProductId(),savedOrder.getUserId(),savedOrder.getQuantity(),savedOrder.getTotalAmount(),savedOrder.getStatus(),savedOrder.getCreatedAt());
+    }
 }
