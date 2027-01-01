@@ -99,6 +99,12 @@ CREATE TABLE orders (
 
 ---
 
+
+
+
+
+
+
 ## Run Locally
 
 1. Ensure PostgreSQL is running with a database named `flashkart_db` and the schema above created.
