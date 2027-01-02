@@ -2,6 +2,7 @@ package com.mohith.flashkart.service;
 
 import java.util.List;
 
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 
 import com.mohith.flashkart.dto.ProductRequest;
@@ -23,6 +24,7 @@ public class ProductService {
                 .map(p -> new ProductResponse(p.getId(), p.getName(), p.getPrice(), p.getStockQuantity())).toList();
     }
 
+    @Cacheable(value = "products", key = "#id")
     public ProductResponse getProductById(Long id) {
         return productRepository.findById(id)
                 .map(p -> new ProductResponse(p.getId(), p.getName(), p.getPrice(), p.getStockQuantity()))
@@ -35,6 +37,7 @@ public class ProductService {
         product.setPrice(request.price());
         product.setStockQuantity(request.stockQuantity());
         Product savedProduct = productRepository.save(product);
-        return new ProductResponse(savedProduct.getId(),savedProduct.getName(),savedProduct.getPrice(),savedProduct.getStockQuantity());
+        return new ProductResponse(savedProduct.getId(), savedProduct.getName(), savedProduct.getPrice(),
+                savedProduct.getStockQuantity());
     }
 }
